@@ -107,7 +107,7 @@ git clone https://github.com/bobbyz3g/pstack-codex.git
 $codexRoot = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
 $skillParent = Join-Path $codexRoot 'skills'
 $skillDir = Join-Path $skillParent 'statechart'
-if (Test-Path -LiteralPath $skillDir) { throw 'statechart 已存在，请先备份并按更新说明处理。' }
+if (Test-Path -LiteralPath $skillDir) { throw 'statechart 已安装，请按“更新与维护”中的步骤升级。' }
 New-Item -ItemType Directory -Force -Path $skillParent | Out-Null
 Copy-Item -LiteralPath './pstack-codex/skills/statechart' -Destination $skillDir -Recurse
 & "$skillDir/scripts/setup-runtime.ps1"
@@ -168,7 +168,9 @@ node "$skillDir/scripts/render-chart.mjs" 'C:/models/task-result/chart.mmd'
 
 ## 更新与维护
 
-更新前先备份已安装的技能，保留本地修改。用新版本完整替换对应技能目录，不要只覆盖 `SKILL.md`。statechart 还需要重新执行 `setup-runtime.ps1`；correct 没有运行依赖安装步骤。
+升级前，将已安装的技能与其对应旧版本的发布文件比对，检查本地修改和自行添加的文件。发现本地改动或无法确认旧版本时，保留旧副本。确认没有本地改动时，可在替换期间临时保留旧副本，待新版验证通过后删除。
+
+用新版本完整替换对应技能目录。statechart 还需重新执行 `setup-runtime.ps1`。核对安装版本和 Codex 识别的技能路径；对于 statechart，再通过安装后的入口运行一个示例。
 
 来源与适配记录见 [UPSTREAM.json](UPSTREAM.json)，每个技能也携带自己的来源记录。仓库固定到已验证的上游提交，不会静默跟随 `main`。新增技能及同步流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
