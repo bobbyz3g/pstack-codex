@@ -9,6 +9,10 @@ import yaml
 
 
 def validate(root):
+    version = (root / "VERSION").read_text(encoding="utf-8").strip()
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version):
+        raise ValueError("VERSION must contain the pstack-codex version in MAJOR.MINOR.PATCH format")
+    print(f"PASS pstack-codex: {version}")
     catalog = json.loads((root / "UPSTREAM.json").read_text(encoding="utf-8"))
     directories = {p.name for p in (root / "skills").iterdir() if p.is_dir()}
     if directories != set(catalog["skills"]):

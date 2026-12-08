@@ -1,12 +1,13 @@
 {
   "repository": "https://github.com/cursor/plugins",
-  "commit": "ae5650febf4320793844c12c4adaa937f417f8da",
+  "commit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
   "path": "pstack/skills/statechart",
-  "adaptation": "statechart-0.1.1",
+  "adaptation": "statechart-0.2.0",
   "runtime": {
     "tlc": "1.7.4",
     "java": "Temurin 25 JRE Windows x64",
-    "pele": "1.9.0"
+    "pele": "1.9.0",
+    "lean": "4.34.1 (optional external toolchain)"
   },
   "changes": [
     "Codex explicit invocation policy",
@@ -20,12 +21,9 @@
     "Self-contained GitHub skill distribution",
     "ASCII-relative JVM library paths via temporary Windows junctions",
     "Port upstream SANY diagnostics through Windows-safe model paths",
-    "Parent-state entry rendering and regression coverage"
-  ],
-  "cherryPicks": [
-    {
-      "commit": "bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7",
-      "scope": "All statechart changes from this commit: SANY diagnostics and parent-state entry rendering"
-    }
+    "Parent-state entry rendering and regression coverage",
+    "Windows launcher for Lean proof charts using LEAN_SYSROOT or PATH",
+    "Windows-safe worker exit notification and CRLF normalization for streamed TLC output",
+    "Use locked development dependencies for upstream Lean chart tests"
   ]
 }

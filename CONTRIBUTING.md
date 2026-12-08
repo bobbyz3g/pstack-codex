@@ -1,5 +1,9 @@
 # 维护方式
 
+## 版本号
+
+根目录 `VERSION` 使用 `主版本.次版本.修订号` 标识技能合集。将一批技能变更发布到主分支时，在同一批提交中更新一次整体版本。各技能独立维护适配版本，并在各自的 `UPSTREAM.json` 中固定上游提交。
+
 ## 添加一个技能
 
 1. 从 `cursor/plugins` 的明确提交复制目标技能到 `skills/<name>/`，保留所需 references、scripts、assets 和许可证。
@@ -42,6 +46,8 @@ npm --prefix ./skills/statechart/scripts test
 ```
 
 测试覆盖图生成、TLC 消息解析（包括 CRLF）、编译流水线，以及真实 TLC 的违规/通过模型、中文和空格路径、已有输出保护、SVG 渲染、PowerShell 启动和进程树清理。
+
+默认测试也回放上游 Lean 样例，核对报告、图和退出码，并使用锁定版本的 Pele 和 Mermaid 验证渲染。要从源文件实际提取证明，把 `$env:LEAN_SYSROOT` 设为含 `bin/lean.exe` 和 `bin/lake.exe` 的 Lean 4.34.1 工具链目录，再运行同一命令。未设置该变量时，测试会跳过真实 Lean 编译。
 
 不要在默认测试中直接运行所有上游测试：其中部分依赖可直接执行的 Unix 脚本和额外工具。若扩展这部分覆盖，应单独完成平台适配并说明所需条件。
 

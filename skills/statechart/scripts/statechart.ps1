@@ -10,9 +10,6 @@ try {
     }
     if (-not $env:TLA2TOOLS) { $env:TLA2TOOLS = Join-Path $runtime 'tla2tools.jar' }
     if (-not $env:JAVA) { $env:JAVA = Join-Path $runtime ('java/' + $manifest.java.directory + '/bin/java.exe') }
-    if (-not (Test-Path -LiteralPath $env:TLA2TOOLS) -or -not (Get-Command $env:JAVA -ErrorAction SilentlyContinue)) {
-        throw "Runtime missing. Run: & `"$PSScriptRoot/setup-runtime.ps1`""
-    }
     & node (Join-Path $PSScriptRoot 'statechart.ts') @args
     $code = $LASTEXITCODE
 } catch {

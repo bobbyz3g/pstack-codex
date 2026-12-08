@@ -85,7 +85,7 @@ test('Windows janitor terminates the owned process tree and cleans temporary fol
   const parentExit = once(parent, 'exit');
   const [data] = await once(parent.stdout, 'data');
   const childPid = Number(data.toString());
-  const janitor = spawn(process.execPath, [path.join(scripts, 'windows-janitor.ts'), String(parent.pid), stage, tmp], { windowsHide: true, stdio: ['pipe', 'ignore', 'pipe'] });
+  const janitor = spawn(process.execPath, [path.join(scripts, 'janitor.ts'), String(parent.pid), stage, tmp], { windowsHide: true, stdio: ['pipe', 'ignore', 'pipe'] });
   const done = once(janitor, 'exit');
   janitor.stdin.end();
   assert.equal((await done)[0], 0);
@@ -93,4 +93,21 @@ test('Windows janitor terminates the owned process tree and cleans temporary fol
   assert.throws(() => process.kill(childPid, 0));
   assert.equal(fs.existsSync(stage), false);
   assert.equal(fs.existsSync(tmp), false);
+});
+
+test('Windows janitor ignores an exited worker PID during cleanup', { skip: process.platform !== 'win32', timeout: 15000 }, async () => {
+  // Stand in for a new process that has inherited the finished worker's PID.
+  const replacement = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { windowsHide: true, stdio: 'ignore' });
+  const exited = once(replacement, 'exit');
+  try {
+    await once(replacement, 'spawn');
+    const janitor = spawn(process.execPath, [path.join(scripts, 'janitor.ts'), String(replacement.pid)], { windowsHide: true, stdio: ['pipe', 'ignore', 'ignore'] });
+    const done = once(janitor, 'exit');
+    janitor.stdin.end('exited\n');
+    assert.equal((await done)[0], 0);
+    assert.doesNotThrow(() => process.kill(replacement.pid!, 0));
+  } finally {
+    replacement.kill();
+    await exited;
+  }
 });

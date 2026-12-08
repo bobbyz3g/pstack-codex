@@ -8,7 +8,7 @@ import { inspect } from "node:util";
 import { boundRun, chartRun, configText } from "./backends/cfg.ts";
 import { plainText } from "./backends/plain-text.ts";
 import { readConfig } from "./frontends/config.ts";
-import { parseDot } from "./frontends/dot.ts";
+import { parseDot, splitLines } from "./frontends/dot.ts";
 import { readCounterexample, readMarks } from "./frontends/marks.ts";
 import { readMessages } from "./frontends/messages.ts";
 import { initialOnlyProperties, readChecks, readSany, readSpec } from "./frontends/spec.ts";
@@ -55,10 +55,10 @@ export function* fileLines(file: string) {
         kept = end;
         continue;
       }
-      yield* buf.toString("utf8", 0, cut).split("\n");
+      yield* splitLines(buf.toString("utf8", 0, cut));
       kept = buf.copy(buf, 0, cut + 1, end);
     }
-    yield buf.toString("utf8", 0, kept);
+    yield* splitLines(buf.toString("utf8", 0, kept));
   } finally {
     fs.closeSync(fd);
   }
@@ -92,16 +92,6 @@ const runChild = (file: string, args: string[], options: { cwd: string; env: Nod
         }),
     );
   });
-
-export const killGroup = (pid: number) =>
-  new Promise((resolve) =>
-    spawn(process.platform === "win32" ? "taskkill.exe" : "/bin/sh",
-      process.platform === "win32" ? ["/PID", String(pid), "/T", "/F"] : ["-c", 'kill -s KILL -- "-$1"', "sh", String(pid)],
-      { stdio: "ignore", windowsHide: true }).on("error", resolve).on(
-      "exit",
-      resolve,
-    ),
-  );
 
 export const messageOf = (error: unknown) =>
   typeof error === "object" &&
@@ -144,10 +134,10 @@ function* outputLines(output: Output) {
       rest = buf;
       continue;
     }
-    yield* utf8.decode(buf.subarray(0, cut)).split("\n");
+    yield* splitLines(utf8.decode(buf.subarray(0, cut)));
     rest = buf.subarray(cut + 1);
   }
-  yield utf8.decode(rest);
+  yield* splitLines(utf8.decode(rest));
 }
 
 const messagesOf = (output: Output): Iterable<Part> => ({
@@ -195,6 +185,10 @@ const runToFiles = (
 
 async function findTlc(cwd: string) {
   const { TLA2TOOLS, JAVA } = process.env;
+  if (TLA2TOOLS && path.isAbsolute(TLA2TOOLS) && !fs.existsSync(TLA2TOOLS))
+    throw new Error("Cannot find the TLC jar. Check TLA2TOOLS or run setup-runtime.ps1.");
+  if (JAVA && path.isAbsolute(JAVA) && !fs.existsSync(JAVA))
+    throw new Error("Cannot find Java. Check JAVA or run setup-runtime.ps1.");
   if (TLA2TOOLS) return { jar: TLA2TOOLS, java: JAVA || "java" };
   const mise = (...args: string[]) =>
     runChild("mise", args, { cwd, env: { ...process.env, MISE_CEILING_PATHS: cwd } });
@@ -306,6 +300,8 @@ export async function check(specFile: string, configFile: string): Promise<Check
         [
           `-Djava.io.tmpdir=${process.platform === "win32" ? path.relative(dir, tmp) : tmp}`,
           `-DTLA-Library=${library}`,
+          "-Dstdout.encoding=UTF-8",
+          "-Dstderr.encoding=UTF-8",
           ...jvm,
           "-cp",
           tlc.jar,
