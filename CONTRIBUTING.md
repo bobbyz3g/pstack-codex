@@ -1,63 +1,63 @@
-# 维护方式
+# 贡献与维护指南
 
-## 版本号
+欢迎参与 `pstack-codex` 的适配与维护。新增或同步技能前，请先阅读 [AGENTS.md](AGENTS.md)，明确本仓库关于新增、适配或重跑测试及代理行为评估的约束。
 
-根目录 `VERSION` 使用 `主版本.次版本.修订号` 标识技能合集。将一批技能变更发布到主分支时，在同一批提交中更新一次整体版本。各技能独立维护适配版本，并在各自的 `UPSTREAM.json` 中固定上游提交。
+## 版本管理
 
-## 添加一个技能
+- 根目录的 [VERSION](VERSION) 记录技能合集的整体版本。每当一批技能变更发布到主分支时，在同一批提交中统一更新一次即可。
+- 各技能在各自的 `UPSTREAM.json` 与根目录 [UPSTREAM.json](UPSTREAM.json) 中独立维护适配版本。
 
-1. 从 `cursor/plugins` 的明确提交复制目标技能到 `skills/<name>/`，保留所需 references、scripts、assets 和许可证。
-2. 检查 Cursor 专属路径、工具、模型角色、代理类型和关联技能。没有完成适配的依赖要明确标出，不要宣称独立可用。
-3. 用 `agents/openai.yaml` 表达 Codex 调用策略。保留上游原有的手动或自动触发意图。
-4. 在技能的 `UPSTREAM.json` 记录来源提交和改动；在根目录 `UPSTREAM.json` 登记版本及平台。
-5. 遵循 [AGENTS.md](AGENTS.md) 的测试约束：上游没有测试，就不新增本地测试、夹具、评估框架或代理行为评估，除非用户明确要求。上游已有测试时，按变更范围沿用和适配。包格式检查不等于行为验证。
-6. 更新 README 技能表。未运行验证的平台不能标成已验证。
+## 新增技能
 
-技能目录必须自包含：通过 skill-installer 单独下载后，不应依赖仓库根目录的运行脚本。体积较大的运行时通过固定版本的安装脚本准备，不提交二进制或 node_modules。
+1. **复制上游文件**：从 `cursor/plugins` 选定的提交复制目标技能到 `skills/<name>/`，一并带入所需的参考文档、脚本、资源和许可证文件。
+2. **完成 Codex 适配**：逐项排查 Cursor 专属路径、工具、模型角色、代理类型与关联技能，对尚未适配的依赖作出明确说明；在 `agents/openai.yaml` 中保留上游的手动或自动触发策略。
+3. **登记来源与文档**：在技能目录的 `UPSTREAM.json` 中记录实际移植的提交与改动说明，在根目录的 [UPSTREAM.json](UPSTREAM.json) 中登记适配版本和受支持平台，并同步更新 [README 技能列表](README.md#技能列表)（仅将实际验证过的平台标注为已验证）。
 
-## 同步上游
+> [!NOTE]
+> 所有技能都应支持通过 `skill-installer` 单独下载并在仓库外部独立使用。体积较大的运行时依赖应通过安装脚本按固定版本下载，不要将运行时二进制文件或 `node_modules` 提交到 Git。
 
-在独立临时目录获取上游，以技能记录的提交为旧基线：
+## 同步上游变更
 
-```powershell
-git clone https://github.com/cursor/plugins.git upstream-plugins
-git -C upstream-plugins diff <旧提交> <新提交> -- pstack/skills/statechart
-```
+1. **对比上游差异**：在独立的临时目录中克隆上游仓库，以技能当前记录的提交作为对比基线：
 
-先看上游改动，再将适用部分带入本仓库。不要用整个上游文件夹覆盖适配版。按目标技能替换示例路径。保留 Codex 调用策略；statechart 还需保留 Windows 进程管理、CRLF 解析和隐藏窗口设置，correct 需保留授权边界与隔离验证要求。
+   ```powershell
+   git clone https://github.com/cursor/plugins.git upstream-plugins
+   git -C upstream-plugins diff <旧提交> <新提交> -- pstack/skills/statechart
+   ```
 
-更新后：
+2. **合入并保留本地适配**：将命令中的示例路径替换为目标技能目录，逐项合入适用的改动，并确保不丢失 Codex 本地适配项：
+   - **通用**：保留 `agents/openai.yaml` 中的 Codex 调用策略。
+   - **`statechart`**：保留 Windows 进程树清理、CRLF 输出解析和隐藏控制台窗口设置。
+   - **`correct`**：保留操作授权边界和隔离副本验证要求。
+3. **更新记录与复核依赖**：同步更新根目录和技能目录内的 `UPSTREAM.json`，并确认技能目录仍可独立安装。若依赖发生变化，需复核下载来源、SHA256 校验值与 `package-lock.json`，重新安装并验证受影响的功能。
+4. **审查与发布**：本仓库不自动合并上游更新。所有同步均应通过可审查的提交或 PR 交付，待 CI 全部通过后，方可将其作为稳定安装版本。
 
-1. 按需运行依赖安装；上游已有测试时运行相关测试，没有则遵循上述约束。
-2. 确认技能可以独立安装；statechart 还需检查违规模型、修复模型及 SVG 输出。
-3. 检查下载地址、SHA256 和 npm 锁文件；依赖更新须重新验证。
-4. 更新根目录与技能内的来源记录。未同步的其他技能保持原提交。
-5. 通过一个可审查的提交或 PR 交付；只有 CI 通过的提交才适合作为稳定安装版本。
+## 本地验证与测试
 
-不要自动合并上游更新或把未验证的代码自动发布成稳定版。
+### 通用包校验
 
-## statechart 测试
-
-Windows x64、Node.js 24：
-
-```powershell
-& ./skills/statechart/scripts/setup-runtime.ps1 -Development
-npm --prefix ./skills/statechart/scripts test
-```
-
-测试覆盖图生成、TLC 消息解析（包括 CRLF）、编译流水线，以及真实 TLC 的违规/通过模型、中文和空格路径、已有输出保护、SVG 渲染、PowerShell 启动和进程树清理。
-
-默认测试也回放上游 Lean 样例，核对报告、图和退出码，并使用锁定版本的 Pele 和 Mermaid 验证渲染。要从源文件实际提取证明，把 `$env:LEAN_SYSROOT` 设为含 `bin/lean.exe` 和 `bin/lake.exe` 的 Lean 4.34.1 工具链目录，再运行同一命令。未设置该变量时，测试会跳过真实 Lean 编译。
-
-不要在默认测试中直接运行所有上游测试：其中部分依赖可直接执行的 Unix 脚本和额外工具。若扩展这部分覆盖，应单独完成平台适配并说明所需条件。
-
-## correct 与通用包验证
+提交前请运行包校验脚本（与 CI 一致）：
 
 ```powershell
 python -m pip install PyYAML==6.0.3
 python scripts/validate_skills.py
 ```
 
-这条命令也在 CI 运行，检查技能发现所需元数据、调用策略、来源记录和许可证。它不执行代理，不证明指令会被正确遵循。
+该脚本会检查 `VERSION` 格式、各技能的元数据、调用策略字段、来源记录一致性及许可证文件。
 
-correct 已有的 [行为验证步骤](tests/correct/README.md) 作为历史验证材料保留。上游没有测试，后续修改不默认新增或重跑这些行为评估；仅在用户明确要求时执行。不要把测试夹具复制进用户的业务仓库，也不要把模型输出措辞作为断言。
+### statechart 测试
+
+在 Windows x64、Node.js 24 环境下运行：
+
+```powershell
+& ./skills/statechart/scripts/setup-runtime.ps1 -Development
+npm --prefix ./skills/statechart/scripts test
+```
+
+- 默认测试套件会使用真实 TLC 验证违规模型、修复模型及 SVG 渲染输出，并回放上游 Lean 样例。
+- 如需验证从 Lean 源文件提取证明，请先将 `$env:LEAN_SYSROOT` 指向包含 `bin/lean.exe` 与 `bin/lake.exe` 的 Lean 4.34.1 工具链目录，再运行上述测试命令；未设置该环境变量时，真实 Lean 编译用例会自动跳过。
+- 部分上游用例依赖 Unix 脚本或额外外部工具。在将其纳入 Windows 默认测试套件前，需先完成平台适配并写明运行前提。
+
+### correct 行为验证（历史参考）
+
+`correct` 的[行为验证步骤](tests/correct/README.md)作为历史材料保留。执行时，测试夹具应仅创建在隔离目录中，断言应聚焦于可观察的实际行为，避免绑定模型输出的具体措辞。
