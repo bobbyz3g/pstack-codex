@@ -1,0 +1,13 @@
+{
+  "name": "pstack-codex",
+  "version": "0.4.0",
+  "description": "Development playbooks and specialist skills adapted from pstack for Codex.",
+  "repository": "https://github.com/bobbyz3g/pstack-codex",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "pstack for Codex",
+    "shortDescription": "Choose a development playbook and the skills it needs",
+    "category": "Developer Tools"
+  }
+}

@@ -2,8 +2,9 @@
   "repository": "https://github.com/cursor/plugins",
   "commit": "cdc384e8db8b16cd19717e2d12ed5597c10eaeeb",
   "path": "pstack/skills/poteto-mode",
-  "adaptation": "poteto-mode-0.2.0",
+  "adaptation": "poteto-mode-0.2.1",
   "changes": [
+    "Resolve marketplace specialists from the same installed plugin",
     "Preserve explicit invocation and adapt task routing to nine independently installed Codex skills",
     "Load the selected local skill on demand and keep the caller's authorization and stopping point",
     "Port the investigation, bug-fix, feature and refactoring playbooks with local reproduction, acceptance and equivalence checks",

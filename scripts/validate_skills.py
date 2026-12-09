@@ -12,7 +12,17 @@ def validate(root):
     version = (root / "VERSION").read_text(encoding="utf-8").strip()
     if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version):
         raise ValueError("VERSION must contain the pstack-codex version in MAJOR.MINOR.PATCH format")
-    print(f"PASS pstack-codex: {version}")
+    marketplace = json.loads((root / ".agents/plugins/marketplace.json").read_text(encoding="utf-8"))
+    entry = next((p for p in marketplace["plugins"] if p["name"] == "pstack-codex"), None)
+    if entry is None or entry["source"]["source"] != "local":
+        raise ValueError("marketplace must include the local pstack-codex plugin")
+    plugin_root = root / entry["source"]["path"]
+    plugin = json.loads((plugin_root / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
+    if plugin["name"] != entry["name"] or plugin["version"] != version:
+        raise ValueError("plugin name or version differs from the marketplace entry or VERSION")
+    if (plugin_root / plugin["skills"]).resolve() != (root / "skills").resolve():
+        raise ValueError("plugin must include the independently installable skills directory")
+    print(f"PASS pstack-codex: marketplace and plugin version {version}")
     catalog = json.loads((root / "UPSTREAM.json").read_text(encoding="utf-8"))
     directories = {p.name for p in (root / "skills").iterdir() if p.is_dir()}
     if directories != set(catalog["skills"]):

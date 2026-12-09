@@ -5,7 +5,20 @@
 本项目将 [cursor/plugins 中的 pstack](https://github.com/cursor/plugins/tree/main/pstack) 技能按需移植并适配到 Codex。每个技能均可独立安装，并明确记录对应的上游提交与验证范围。
 
 > [!NOTE]
-> 本仓库为社区维护的适配项目，并非 Cursor 或 OpenAI 官方插件。当前按独立技能目录分发，暂不提供整套 marketplace 插件安装。
+> 本项目由社区维护。可以通过本仓库的 marketplace 一次安装完整插件，也可以按需安装单个技能。
+
+## 安装完整插件
+
+在支持 `codex plugin` 的 Codex CLI 中运行以下命令。第一条注册本仓库的 marketplace，第二条安装全部 10 个技能，包含 `poteto-mode` 的四份开发流程。
+
+```shell
+codex plugin marketplace add bobbyz3g/pstack-codex --ref main
+codex plugin add pstack-codex@pstack-marketplace
+```
+
+在 Codex 中输入 `$pstack-codex:poteto-mode` 并描述任务。也可直接调用专项技能，例如 `$pstack-codex:architect`。如果同时装有个人版，带前缀的名称会选中插件版。
+
+使用 `statechart` 执行模型检查时，仍需按该技能的说明准备相应运行时。插件版应从 Codex 显示的插件技能目录运行安装脚本。[statechart 运行说明](skills/statechart/SKILL.md#run)
 
 仓库根目录的 [VERSION](VERSION) 记录技能合集的整体版本，各技能的适配版本见下表，对应的上游固定提交见 [UPSTREAM.json](UPSTREAM.json)。
 
@@ -13,7 +26,7 @@
 
 | 技能 | 功能简介 | 适配版本 | 验证状态 | 触发方式 |
 | --- | --- | --- | --- | --- |
-| [poteto-mode](skills/poteto-mode/SKILL.md) | 选择调查、修复、功能开发或重构流程，按需调用 9 个专项技能 | 0.2.0 | Windows 已验证安装发现与任务路由 | 手动 `$poteto-mode` |
+| [poteto-mode](skills/poteto-mode/SKILL.md) | 选择调查、修复、功能开发或重构流程，按需调用 9 个专项技能 | 0.2.1 | Windows 已验证安装发现与任务路由 | 手动 `$poteto-mode` |
 | [statechart](skills/statechart/SKILL.md) | 用 TLA+/TLC 检查状态模型，或用 Lean 4.34.1 绘制定理依赖图、证明树并报告证明缺口 | 0.2.0 | Windows x64（Node.js 24） | 手动 `$statechart` |
 | [correct](skills/correct/SKILL.md) | 从重复纠错中归纳共因，通过结构、类型、静态检查或行为测试防止重犯 | 0.1.0 | 无平台依赖（已在 Windows 完成行为验证） | 手动 `$correct` |
 | [reframe](skills/reframe/SKILL.md) | 辨析需求的潜在歧义，核实领域术语并重写描述 | 0.1.0 | 无平台依赖（未做行为评估） | 手动 `$reframe` |
@@ -28,7 +41,7 @@
 - `statechart` 目前仅在 Windows x64 上完成验证，macOS、Linux 和 Windows ARM 运行时暂未验证。
 - 所有技能均已纳入 CI 包校验（元数据、调用策略、来源记录与许可证），但包校验通过不代表代理行为已经过验证。
 
-## 安装与使用
+## 单个技能的安装与使用
 
 通过 `skill-installer` 安装完成后，技能通常在下一轮对话即可使用；如果技能未出现在列表中，请重启 Codex。
 

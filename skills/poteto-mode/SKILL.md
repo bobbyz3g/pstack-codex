@@ -34,7 +34,7 @@ Use a specialist when its question arises. A standalone request such as checking
 
 ## Using a selected skill
 
-Resolve the selected name from the available Codex skills and read its installed `SKILL.md` before applying it. Use the path reported by Codex. For an explicitly invoked router with user-installed skills outside the visible catalog, check `$CODEX_HOME/skills/<name>/SKILL.md` (default `~/.codex/skills/<name>/SKILL.md`). Respect host restrictions and any explicitly disabled skills. Resolve references and scripts from that skill's directory. Each specialist supplies its own procedure.
+Read the selected specialist's installed `SKILL.md` before applying it. For the marketplace entrypoint, resolve `pstack-codex:<name>` in the Codex catalog, or open `../<name>/SKILL.md` relative to this entrypoint in the same plugin. For a standalone installation, use the path reported by Codex for the selected name. If a user-installed specialist is outside the visible catalog, check `$CODEX_HOME/skills/<name>/SKILL.md` (default `~/.codex/skills/<name>/SKILL.md`). Respect host restrictions and any explicitly disabled skills for both installation methods. Resolve references and scripts from that specialist's directory.
 
 If the selected skill or its required tools are unavailable, say which part is affected and continue what you can within scope. Report a model check, proof check, test, or independent review as completed only when it actually ran. Installing a missing skill is a separate task.
 

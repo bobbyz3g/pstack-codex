@@ -4,7 +4,7 @@
 
 ## 版本管理
 
-- 根目录的 [VERSION](VERSION) 记录技能合集的整体版本。每当一批技能变更发布到主分支时，在同一批提交中统一更新一次即可。
+- 根目录的 [VERSION](VERSION) 记录技能合集的整体版本。每当一批变更发布到主分支时，在同一批提交中更新 VERSION 和 [插件清单](.codex-plugin/plugin.json) 的 `version`。插件从现有的 `skills/` 目录加载全部技能。
 - 各技能在各自的 `UPSTREAM.json` 与根目录 [UPSTREAM.json](UPSTREAM.json) 中独立维护适配版本。
 
 ## 新增技能
