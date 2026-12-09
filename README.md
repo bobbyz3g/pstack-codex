@@ -13,6 +13,7 @@
 
 | 技能 | 功能简介 | 适配版本 | 验证状态 | 触发方式 |
 | --- | --- | --- | --- | --- |
+| [poteto-mode](skills/poteto-mode/SKILL.md) | 选择调查、修复、功能开发或重构流程，按需调用 9 个专项技能 | 0.2.0 | Windows 已验证安装发现与任务路由 | 手动 `$poteto-mode` |
 | [statechart](skills/statechart/SKILL.md) | 用 TLA+/TLC 检查状态模型，或用 Lean 4.34.1 绘制定理依赖图、证明树并报告证明缺口 | 0.2.0 | Windows x64（Node.js 24） | 手动 `$statechart` |
 | [correct](skills/correct/SKILL.md) | 从重复纠错中归纳共因，通过结构、类型、静态检查或行为测试防止重犯 | 0.1.0 | 无平台依赖（已在 Windows 完成行为验证） | 手动 `$correct` |
 | [reframe](skills/reframe/SKILL.md) | 辨析需求的潜在歧义，核实领域术语并重写描述 | 0.1.0 | 无平台依赖（未做行为评估） | 手动 `$reframe` |
@@ -30,6 +31,16 @@
 ## 安装与使用
 
 通过 `skill-installer` 安装完成后，技能通常在下一轮对话即可使用；如果技能未出现在列表中，请重启 Codex。
+
+### 任务入口 poteto-mode
+
+从仓库的 `skills/poteto-mode` 目录单独安装入口，四份流程随入口安装。只查原因或比较方案走 Investigation，恢复原有行为走 Bug fix，新增或改变行为走 Feature，保持行为的结构调整走 Refactoring。专项技能可按需另行安装和调用，缺少技能时入口会说明受影响的步骤。
+
+```text
+$poteto-mode 导出任务取消后偶尔仍显示成功。先追踪当前调用链，再比较两种状态归属方案。只做设计。
+```
+
+这个请求通常先用 `how` 追踪回调，再用 `architect` 比较方案，交付设计后停止。各专项技能也可直接调用。
 
 ### 通用技能（reframe、architect、why、how、tdd、no-comments、no-prose）
 

@@ -1,5 +1,14 @@
 {
   "skills": {
+    "poteto-mode": {
+      "details": "skills/poteto-mode/UPSTREAM.json",
+      "adaptation": "0.2.0",
+      "commit": "cdc384e8db8b16cd19717e2d12ed5597c10eaeeb",
+      "supportedPlatforms": [
+        "platform-independent"
+      ],
+      "path": "pstack/skills/poteto-mode"
+    },
     "architect": {
       "details": "skills/architect/UPSTREAM.json",
       "adaptation": "0.1.0",
