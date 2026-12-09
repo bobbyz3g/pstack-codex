@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/cursor/plugins",
+  "commit": "cdc384e8db8b16cd19717e2d12ed5597c10eaeeb",
+  "path": "pstack/skills/architect",
+  "adaptation": "architect-0.1.0",
+  "changes": [
+    "Preserve manual invocation through Codex skill policy",
+    "Replace the Cursor arena dependency with optional independent sketches for large or contested designs and an explicit local comparison otherwise",
+    "Return design-only requests in chat and follow the caller's implementation scope"
+  ]
+}
